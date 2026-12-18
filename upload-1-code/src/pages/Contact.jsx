@@ -25,7 +25,7 @@ export default function Contact() {
           <Eyebrow>Contact</Eyebrow>
           <h1>Zeg <span className="outline">hallo</span>.</h1>
           <p className="lead">
-            Een website, webapplicatie of webshop nodig, of een vraag over mijn werk? Stuur een bericht, dan reageer ik
+            Een website, webshop of applicatie nodig, of een vraag over mijn werk? Stuur een bericht, dan reageer ik
             zo snel mogelijk.
           </p>
         </div>

@@ -5,7 +5,7 @@ import Eyebrow from "../components/Eyebrow";
 import ProjectCard from "../components/ProjectCard";
 import CaseModal from "../components/CaseModal";
 import CallToAction from "../components/CallToAction";
-import { CATEGORIES, PROJECTS } from "../data/projects";
+import { ALL_LAYOUT, PROJECTS, TABS } from "../data/projects";
 import useTitle from "../hooks/useTitle";
 
 const Filters = styled.div`
@@ -46,8 +46,13 @@ export default function Portfolio() {
   const open = PROJECTS.find((p) => p.id === id);
   useTitle(open ? open.title : "Portfolio");
 
-  const cats = useMemo(() => [...new Set(PROJECTS.map((p) => p.category))], []);
-  const list = filter === "all" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+  const tabs = useMemo(() => TABS.filter(([c]) => PROJECTS.some((p) => p.category === c)), []);
+  /* Bij "Alles" bepaalt ALL_LAYOUT volgorde en formaat; per tab: halve kaarten, bij een oneven aantal de eerste breed */
+  const list = useMemo(() => {
+    if (filter === "all") return ALL_LAYOUT.map(([id, size]) => ({ p: PROJECTS.find((x) => x.id === id), size: size || "half" })).filter((x) => x.p);
+    const items = PROJECTS.filter((p) => p.category === filter);
+    return items.map((p, i) => ({ p, size: i === 0 && items.length % 2 ? "wide" : "half" }));
+  }, [filter]);
   const close = useCallback(() => navigate("/portfolio"), [navigate]);
 
   return (
@@ -57,8 +62,8 @@ export default function Portfolio() {
           <Eyebrow>Portfolio</Eyebrow>
           <h1>Geselecteerd <span className="outline">werk</span></h1>
           <p className="lead">
-            Websites en applicaties die ik heb gebouwd, aangevuld met branding en grafisch werk. Klik op een project
-            voor de case.
+            Websites, webshops en applicaties waar ik aan heb gewerkt, aangevuld met branding en grafisch werk. Klik
+            op een project voor de case.
           </p>
         </div>
       </section>
@@ -69,16 +74,16 @@ export default function Portfolio() {
             <Filter $active={filter === "all"} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
               Alles<sup>{PROJECTS.length}</sup>
             </Filter>
-            {cats.map((c) => (
+            {tabs.map(([c, label]) => (
               <Filter key={c} $active={filter === c} aria-pressed={filter === c} onClick={() => setFilter(c)}>
-                {CATEGORIES[c]}
+                {label}
                 <sup>{PROJECTS.filter((p) => p.category === c).length}</sup>
               </Filter>
             ))}
           </Filters>
           <div className="grid">
-            {list.map((p) => (
-              <ProjectCard key={`${filter}-${p.id}`} project={p} size={filter === "all" ? p.size : "half"} />
+            {list.map(({ p, size }) => (
+              <ProjectCard key={`${filter}-${p.id}`} project={p} size={size} />
             ))}
           </div>
         </div>

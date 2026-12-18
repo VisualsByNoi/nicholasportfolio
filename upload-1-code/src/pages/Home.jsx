@@ -1,4 +1,6 @@
+import { useCallback, useState } from "react";
 import Button from "../components/Button";
+import CaseModal from "../components/CaseModal";
 import Eyebrow from "../components/Eyebrow";
 import Reveal from "../components/Reveal";
 import ProjectCard from "../components/ProjectCard";
@@ -13,12 +15,12 @@ const SERVICES = [
     text: "Een website die je bedrijf goed laat zien, op elk scherm snel laadt en makkelijk te onderhouden is. Van ontwerp tot livegang.",
   },
   {
-    title: "Webapplicaties",
-    text: "Interactieve tools en applicaties in React, die complexe vragen omzetten in iets wat gebruikers direct snappen.",
-  },
-  {
     title: "Webshops",
     text: "Webshops op Shopify, van thema en productpagina's tot een checkout die klopt, zodat bezoekers ook echt kopen.",
+  },
+  {
+    title: "Applicaties",
+    text: "Interactieve tools en applicaties in React, die complexe vragen omzetten in iets wat gebruikers direct snappen.",
   },
   {
     title: "Branding",
@@ -40,13 +42,15 @@ const STEPS = [
 export default function Home() {
   useTitle();
   const featured = FEATURED.map((id) => PROJECTS.find((p) => p.id === id));
+  const [open, setOpen] = useState(null);
+  const close = useCallback(() => setOpen(null), []);
 
   return (
     <>
       <section className="hero">
         <div className="wrap hero__grid">
           <div>
-            <Eyebrow>Frontend developer</Eyebrow>
+            <Eyebrow>Wie ik ben</Eyebrow>
             <h1>
               Ik bouw
               <br />
@@ -54,7 +58,7 @@ export default function Home() {
               <span className="cursor" aria-hidden="true" />
             </h1>
             <p className="lead">
-              Hoi, ik ben Nicholas Faas. Ik ontwerp en bouw websites, webapplicaties en webshops die er goed uitzien,
+              Hoi, ik ben Nicholas Faas. Ik ontwerp en bouw websites, webshops en applicaties die er goed uitzien,
               snel werken en makkelijk te onderhouden zijn. Van branding en het eerste ontwerp tot de livegang, en
               daarna.
             </p>
@@ -67,7 +71,7 @@ export default function Home() {
             <img src={asset("img/nicholas.jpg")} alt="Portret van Nicholas Faas" width="1100" height="1650" />
             <figcaption className="hero__tag">
               <b>Nicholas Faas</b>
-              <span>Frontend developer · Amsterdam</span>
+              <span>Amsterdam</span>
             </figcaption>
           </Reveal>
         </div>
@@ -98,8 +102,8 @@ export default function Home() {
           </div>
 
           <Reveal className="facts">
-            <div className="fact"><b>15</b><span>Afgeronde projecten</span></div>
-            <div className="fact"><b>Sinds 2024</b><span>Websites, apps en webshops bouwen</span></div>
+            <div className="fact"><b>25</b><span>Afgeronde projecten</span></div>
+            <div className="fact"><b>Sinds 2024</b><span>Websites, webshops en applicaties bouwen</span></div>
             <div className="fact"><b>Van A tot Z</b><span>Ontwerp, bouw en onderhoud in één hand</span></div>
           </Reveal>
         </div>
@@ -135,7 +139,7 @@ export default function Home() {
           </div>
           <div className="grid">
             {featured.map((p, i) => (
-              <ProjectCard key={p.id} project={p} size={i === 0 ? "wide" : "half"} />
+              <ProjectCard key={p.id} project={p} size={i === 0 ? "wide" : "half"} onOpen={setOpen} />
             ))}
           </div>
         </div>
@@ -164,6 +168,8 @@ export default function Home() {
       <div style={{ height: "clamp(72px,10vw,140px)" }} />
       <CallToAction title={<>Samen iets <span className="outline">bouwen?</span></>} button="Start een project" />
       <div style={{ height: "clamp(72px,10vw,140px)" }} />
+
+      {open && <CaseModal key={open.id} project={open} onClose={close} />}
     </>
   );
 }

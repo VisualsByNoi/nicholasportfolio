@@ -160,13 +160,27 @@ const Meta = styled.div`
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
+
+  /* Mobiel: rol onder de titel in plaats van ernaast */
+  @media (max-width: 600px) {
+    flex-direction: column-reverse;
+    gap: 6px;
+    h3 { font-size: 20px; }
+    span { white-space: normal; }
+  }
 `;
 
-export default function ProjectCard({ project: p, size }) {
+/* onOpen: open de case als popup op de huidige pagina (bijv. home) in plaats van naar /portfolio te gaan */
+export default function ProjectCard({ project: p, size, onOpen }) {
   const [ref, inView] = useReveal();
   const s = size ?? p.size;
+  const handleClick = (e) => {
+    if (!onOpen || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    onOpen(p);
+  };
   return (
-    <Card ref={ref} to={`/portfolio/${p.id}`} $size={s} $in={inView} aria-label={`${p.title} — bekijk project`}>
+    <Card ref={ref} to={`/portfolio/${p.id}`} onClick={handleClick} $size={s} $in={inView} aria-label={`${p.title} — bekijk project`}>
       <Media $size={s} $bg={p.shot ? p.cover?.bg : undefined}>
         <Badge $live={!!p.status}>{p.status || CATEGORIES[p.category]}</Badge>
         {p.shot ? (
